@@ -192,6 +192,11 @@ body,
   padding: 12px;
 }
 
+.phone-screen-thaid {
+  padding: 0;
+  background: #efe6d8;
+}
+
 .phone-sub {
   font-size: 13px;
   opacity: 0.9;

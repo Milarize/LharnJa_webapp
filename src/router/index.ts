@@ -7,6 +7,10 @@ import Trip from '@/pages/trip.vue'
 import Plans from '@/pages/plans.vue'
 import History from '@/pages/history.vue'
 import Caregiver from '@/pages/caregiver.vue'
+import StatusDemo from '@/pages/status-demo.vue'
+import AccessDemo from '@/pages/access-demo.vue'
+import { FAMILY } from '@/domain/model'
+import { useCareStore } from '@/stores/care'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -27,6 +31,8 @@ const router = createRouter({
     { path: '/caregiver/jobs', name: 'caregiver-jobs', component: Caregiver },
     { path: '/caregiver/live', name: 'caregiver-live', component: Caregiver },
     { path: '/caregiver/history', name: 'caregiver-history', component: Caregiver },
+    { path: '/demo/status', name: 'status-demo', component: StatusDemo },
+    { path: '/demo/access', name: 'access-demo', component: AccessDemo },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
@@ -44,7 +50,18 @@ const titles: Record<string, string> = {
   'caregiver-jobs': 'งานที่รับแล้ว · หลานจ๋า',
   'caregiver-live': 'กำลังดูแล · หลานจ๋า',
   'caregiver-history': 'ประวัติงาน · หลานจ๋า',
+  'status-demo': 'เดโมสถานะ · หลานจ๋า',
+  'access-demo': 'เดโมการเข้าถึง · หลานจ๋า',
 }
+
+router.beforeEach(to => {
+  if (to.name !== 'book') return true
+  const store = useCareStore()
+  if (store.isVerified(FAMILY.memberId)) return true
+  const query: Record<string, string> = { next: 'book' }
+  if (typeof to.query.rebook === 'string' && to.query.rebook) query.rebook = to.query.rebook
+  return { name: 'line', query }
+})
 
 router.afterEach(to => {
   document.title = titles[String(to.name)] ?? 'หลานจ๋า'

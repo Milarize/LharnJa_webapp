@@ -178,49 +178,16 @@ export function createSeed() {
     },
   ]
 
-  const tomorrow = isoOffset(1)
   const lastWeek = isoOffset(-6)
   const twoWeeksAgo = isoOffset(-13)
   const plusFlow = statusFlow('full', 'p2')
   const basicFlow = statusFlow('full', 'p1')
-  const listeningFlow = plusFlow.filter(status => status !== 'completed')
   const plusTimes = ['07:40', '08:05', '08:40', '09:10', '09:35', '11:20', '12:05']
-  const listeningTimes = ['07:40', '08:05', '08:40', '09:10', '09:35', '10:20']
   const basicTimes = ['08:10', '08:25', '08:50', '09:20', '10:05', '11:40']
-  const siriraj = hospitalById('siriraj')!
   const rama = hospitalById('rama')!
-  const rajavithi = hospitalById('rajavithi')!
   const chula = hospitalById('chula')!
-  const today = isoOffset(0)
 
   const trips: Trip[] = [
-    {
-      id: 'trip-somsri-next',
-      owner: 'me',
-      familyName: FAMILY.displayName,
-      elderId: 'elder-somsri',
-      elderName: 'คุณยายสมศรี วงศ์สุข',
-      elderAge: 78,
-      elderNote: 'ความดัน เบาหวาน แพ้ยาซัลฟา · เดินได้ช้า ใช้ไม้เท้า',
-      hospitalId: 'siriraj',
-      department: 'อายุรกรรม',
-      date: today,
-      time: '09:00',
-      serviceType: 'full',
-      packageId: 'p2',
-      needs: ['cane', 'meds'],
-      note: 'อย่าให้คุณยายรอแดดนาน และต้องบอกเจ้าหน้าที่เรื่องแพ้ยาซัลฟาก่อนรับยา',
-      pickup: FAMILY.pickup,
-      placeLat: siriraj.lat,
-      placeLng: siriraj.lng,
-      caregiverId: 'cg-ann',
-      status: 'with_doctor',
-      price: carePackage('p2').price,
-      timeline: listeningFlow.map((status, index) => ({
-        status,
-        at: new Date(`${today}T${listeningTimes[index]}:00`).toISOString(),
-      })),
-    },
     {
       id: 'trip-prasert-done',
       owner: 'me',
@@ -286,30 +253,6 @@ export function createSeed() {
         status,
         at: new Date(`${twoWeeksAgo}T${basicTimes[index]}:00`).toISOString(),
       })),
-    },
-    {
-      id: 'trip-winai-request',
-      owner: 'demo',
-      familyName: 'คุณมาลี',
-      elderId: 'elder-winai',
-      elderName: 'คุณลุงวินัย',
-      elderAge: 80,
-      elderNote: 'ปวดเข่า ต้องมีคนพยุงขึ้นรถ',
-      hospitalId: 'rajavithi',
-      department: 'กระดูกและข้อ',
-      date: tomorrow,
-      time: '14:30',
-      serviceType: 'full',
-      packageId: 'p2',
-      needs: ['wheelchair', 'transfer'],
-      note: 'คุณลุงตัวใหญ่ ต้องการคนช่วยพยุงตอนขึ้นรถและตอนเดินเข้าแผนก',
-      pickup: '22 ซอยราชวิถี 7 เขตราชเทวี กรุงเทพฯ',
-      placeLat: rajavithi.lat,
-      placeLng: rajavithi.lng,
-      caregiverId: 'cg-ann',
-      status: 'requested',
-      price: carePackage('p2').price,
-      timeline: [{ status: 'requested', at: hoursAgo(0.5) }],
     },
   ]
 

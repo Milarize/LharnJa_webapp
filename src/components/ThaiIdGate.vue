@@ -1,76 +1,83 @@
 <template>
-  <div class="thaid-gate">
-    <template v-if="!revealed">
-      <div class="welcome">
-        <div class="mark" aria-hidden="true">
-          <v-icon color="primary" icon="mdi-hand-heart" size="22" />
+  <div class="thaid-gate" aria-label="ยืนยันตัวตนด้วย ThaID">
+    <header class="consent-bar">
+      <button aria-label="ย้อนกลับ" class="back" type="button" @click="emit('cancel')">
+        <v-icon icon="mdi-chevron-left" size="28" />
+      </button>
+      <strong>ยืนยันตัวตน</strong>
+    </header>
+
+    <div class="consent-card">
+      <div class="consent-brand">
+        <img alt="" src="/thaid.png" />
+        <div>
+          <strong>{{ serviceName }}</strong>
+          <span>{{ company }}</span>
         </div>
+      </div>
+      <p class="consent-ask">{{ serviceName }} มีการร้องขอให้ท่านยืนยันตัวตน</p>
 
-        <h1>หลานจ๋า</h1>
-        <p class="lead">{{ kind === 'provider' ? 'อยู่ดูแลที่โรงพยาบาล แล้วส่งโน้ตให้ครอบครัว' : 'มีคนอยู่ด้วยตอนพบแพทย์' }}</p>
+      <div class="consent-rule" />
+
+      <h3>มีการใช้งานบริการข้อมูลดังต่อไปนี้</h3>
+      <ul>
+        <li v-for="item in dataUses" :key="item">{{ item }}</li>
+      </ul>
+
+      <h3>ธุรกรรมนี้ต้องใช้การยืนยันตัวตนดังต่อไปนี้</h3>
+      <div class="consent-pin">
+        <v-icon color="#1a73e8" icon="mdi-dialpad" size="22" />
+        <span>ยืนยันตัวตนด้วยรหัส PIN</span>
       </div>
 
-      <ol class="story">
-        <li v-for="step in steps" :key="step.title">
-          <span class="dot" aria-hidden="true">
-            <v-icon color="primary" :icon="step.icon" size="20" />
-          </span>
-          <div>
-            <strong>{{ step.title }}</strong>
-            <p>{{ step.text }}</p>
-          </div>
-        </li>
-      </ol>
+      <p class="consent-ref">หมายเลขอ้างอิง : {{ reference }}</p>
+    </div>
 
-      <div class="cta">
-        <v-btn class="thaid-action" rounded="lg" size="large" variant="flat" @click="revealed = true">
-          <img alt="" class="btn-mark" src="/thaid.png" />
-          เปิด ThaID
-        </v-btn>
-        <p class="fine">ยืนยันตัวตนครั้งเดียว แล้วเข้าใช้งานได้เลย</p>
-      </div>
-    </template>
-
-    <div v-else class="confirmed">
-      <img alt="" class="thaid-icon" src="/thaid.png" />
-      <h2>ได้ชื่อจาก ThaID แล้ว</h2>
-      <div class="thaid-name">{{ name }}</div>
-      <p>{{ relation }} · บัตร {{ maskedId }}</p>
-      <p class="thaid-note">ได้แค่ชื่อกับผลว่าเป็นบุคคลจริง ไม่ได้ดึงข้อมูลสุขภาพ</p>
-      <v-btn class="thaid-action" color="primary" rounded="lg" size="large" @click="emit('confirm')">ใช้ชื่อนี้และไปต่อ</v-btn>
+    <div class="consent-actions">
+      <button class="yes" type="button" @click="emit('confirm')">ยินยอม</button>
+      <button class="no" type="button" @click="emit('cancel')">ไม่ยินยอม</button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { computed, ref } from 'vue'
-
-  const props = withDefaults(
+  withDefaults(
     defineProps<{
-      name: string
-      relation: string
-      maskedId: string
-      detail: string
+      name?: string
+      relation?: string
+      maskedId?: string
+      detail?: string
       kind?: 'family' | 'provider'
+      serviceName?: string
+      company?: string
     }>(),
-    { kind: 'family' },
+    {
+      kind: 'family',
+      detail: '',
+      name: '',
+      relation: '',
+      maskedId: '',
+      serviceName: 'หลานจ๋า',
+      company: 'บริษัท คอนโทรล ดาต้า (ประเทศไทย) จำกัด',
+    },
   )
 
-  const emit = defineEmits<{ confirm: [] }>()
-  const revealed = ref(false)
-  const steps = computed(() =>
-    props.kind === 'provider'
-      ? [
-          { icon: 'mdi-clipboard-check-outline', title: 'รับงานที่ชัดเจน', text: 'เห็นโรงพยาบาลและแผนกก่อนกดรับ' },
-          { icon: 'mdi-hospital-building', title: 'อยู่ดูแลที่โรงพยาบาล', text: 'เริ่มดูแลจนจบงาน ไม่ต้องออกไปรับ' },
-          { icon: 'mdi-note-text-outline', title: 'สรุปให้ลูกหลาน', text: 'เลือกข้อความสั้น ๆ ส่งเข้า LINE' },
-        ]
-      : [
-          { icon: 'mdi-calendar-plus', title: 'จองนัดที่ต้องการ', text: 'เลือกแพ็กเกจ แล้วเลือกวันนัด' },
-          { icon: 'mdi-account-heart-outline', title: 'มีคนอยู่ด้วยตลอดนัด', text: 'รอคิวและพบแพทย์ที่โรงพยาบาล' },
-          { icon: 'mdi-message-text-outline', title: 'ครอบครัวเห็นความคืบหน้า', text: 'สถานะและสรุปส่งเข้า LINE' },
-        ],
-  )
+  const emit = defineEmits<{ confirm: []; cancel: [] }>()
+
+  const reference = Array.from({ length: 6 }, () => {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    return alphabet[Math.floor(Math.random() * alphabet.length)]
+  }).join('')
+
+  const dataUses = [
+    'เลขประจำตัวประชาชน',
+    'ชื่อจริง ภาษาไทย',
+    'นามสกุล ภาษาไทย',
+    'ชื่อจริง ภาษาอังกฤษ',
+    'นามสกุล ภาษาอังกฤษ',
+    'เพศ',
+    'วัน/เดือน/ปีเกิด',
+  ]
 </script>
 
 <style scoped>
@@ -78,168 +85,131 @@
     display: flex;
     flex-direction: column;
     min-height: 100%;
-    text-align: left;
-    padding: 8px 4px 8px;
+    background: #0b57d0;
   }
 
-  .welcome {
+  .consent-bar {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    padding: 8px 8px 12px;
+    color: #fff;
+  }
+
+  .consent-bar strong {
+    text-align: center;
+    font-size: 1.15rem;
+  }
+
+  .consent-bar .back {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .consent-card {
+    flex: 1;
+    margin-top: 4px;
+    padding: 18px 18px 12px;
+    border-radius: 18px 18px 0 0;
+    background: #fff;
+    color: #1f2937;
+  }
+
+  .consent-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .consent-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #fff;
+  }
+
+  .consent-brand strong,
+  .consent-brand span {
+    display: block;
+  }
+
+  .consent-brand span {
+    color: #6b7280;
+    font-size: 0.85rem;
+  }
+
+  .consent-ask {
+    margin: 14px 0 12px;
+    font-size: 1.02rem;
+  }
+
+  .consent-rule {
+    height: 1px;
+    margin-bottom: 14px;
+    background: #e5e7eb;
+  }
+
+  .consent-card h3 {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+  }
+
+  .consent-card ul {
+    margin: 0 0 16px;
+    padding-left: 1.1rem;
+    color: #374151;
+  }
+
+  .consent-card li {
+    margin: 4px 0;
+  }
+
+  .consent-pin {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 18px;
   }
 
-  .mark {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    margin-bottom: 12px;
-    border: 1.5px solid #d7ebe7;
-    border-radius: 50%;
+  .consent-ref {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.9rem;
+    text-align: right;
+  }
+
+  .consent-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px 16px;
     background: #fff;
   }
 
-  .eyebrow {
-    margin: 0;
-    color: #0e6b62;
-    font-size: 0.95rem;
+  .consent-actions button {
+    min-height: 48px;
+    border-radius: 10px;
+    font: inherit;
     font-weight: 700;
+    cursor: pointer;
   }
 
-  h1 {
-    margin: 0;
-    font-family: inherit;
-    font-size: 2.35rem;
-    font-weight: 700;
-    line-height: 1.15;
-    color: #0e6b62;
-  }
-
-  .lead {
-    margin: 4px 0 0;
-    color: #3f3832;
-    font-size: 1.05rem;
-    line-height: 1.45;
-  }
-
-  .story {
-    position: relative;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .story::before {
-    content: '';
-    position: absolute;
-    top: 20px;
-    bottom: 20px;
-    left: 19px;
-    width: 2px;
-    background: #cfe0dc;
-  }
-
-  .story li {
-    position: relative;
-    display: grid;
-    grid-template-columns: 40px 1fr;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .dot {
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1.5px solid #d7ebe7;
-    border-radius: 50%;
-    background: #fff;
-  }
-
-  .story strong {
-    display: block;
-    color: #241c16;
-    font-size: 1.05rem;
-    line-height: 1.3;
-  }
-
-  .story p,
-  .thaid-note,
-  .fine {
-    margin: 0;
-    color: #5c534c;
-    font-size: 0.95rem;
-    line-height: 1.4;
-  }
-
-  .cta {
-    margin-top: 22px;
-  }
-
-  .fine {
-    margin-top: 8px;
-    text-align: center;
-  }
-
-  .thaid-action :deep(.v-btn__content) {
-    align-items: center;
-    gap: 8px;
-  }
-
-  .btn-mark {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    flex: none;
-  }
-
-  .confirmed {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    margin: auto 0;
-    padding: 28px 18px 22px;
-    border: 1.5px solid #d7c8b4;
-    border-radius: 20px;
-    background: #fffcf8;
-    text-align: center;
-  }
-
-  .thaid-icon {
-    display: block;
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 12px;
-    border-radius: 14px;
-  }
-
-  h2 {
-    margin: 0 0 8px;
-    text-align: center;
-    font-size: 1.5rem;
-    color: #0e6b62;
-  }
-
-  .thaid-name {
-    text-align: center;
-    font-size: 1.25rem;
-    font-weight: 700;
-  }
-
-  .thaid-gate > p,
-  .thaid-note {
-    text-align: center;
-  }
-
-  .thaid-action {
-    width: 100%;
-    margin: 0;
-    background: #0e6b62;
+  .consent-actions .yes {
+    border: 0;
+    background: #0b57d0;
     color: #fff;
+  }
+
+  .consent-actions .no {
+    border: 1.5px solid #0b57d0;
+    background: #fff;
+    color: #0b57d0;
   }
 </style>
