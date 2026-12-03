@@ -1,4 +1,5 @@
 import type { Caregiver, Elder, Hospital, Trip } from '@/domain/types'
+import { assetUrl } from '@/domain/assetUrl'
 import { carePackage, FAMILY, hoursAgo, isoOffset, statusFlow } from '@/domain/model'
 
 export const hospitals: Hospital[] = [
@@ -32,7 +33,7 @@ export const caregivers: Caregiver[] = [
     badges: ['ตรวจประวัติแล้ว', 'อบรมดูแลผู้สูงอายุ', 'ยืนยันตัวตนแล้ว'],
     initial: 'แ',
     tone: '#0E6B62',
-    photo: '/faces/ann.jpg',
+    photo: assetUrl('faces/ann.jpg'),
   },
   {
     id: 'cg-wichai',
@@ -53,7 +54,7 @@ export const caregivers: Caregiver[] = [
     badges: ['ตรวจประวัติแล้ว', 'อบรมดูแลผู้สูงอายุ'],
     initial: 'วิ',
     tone: '#3D6B4F',
-    photo: '/faces/wichai.jpg',
+    photo: assetUrl('faces/wichai.jpg'),
   },
   {
     id: 'cg-mei',
@@ -74,7 +75,7 @@ export const caregivers: Caregiver[] = [
     badges: ['ตรวจประวัติแล้ว', 'อบรมดูแลผู้สูงอายุ', 'ยืนยันตัวตนแล้ว'],
     initial: 'ห',
     tone: '#8C5A3C',
-    photo: '/faces/mei.jpg',
+    photo: assetUrl('faces/mei.jpg'),
   },
   {
     id: 'cg-nid',
@@ -95,7 +96,7 @@ export const caregivers: Caregiver[] = [
     badges: ['ตรวจประวัติแล้ว', 'อบรมดูแลผู้สูงอายุ'],
     initial: 'นิ',
     tone: '#5C4D72',
-    photo: '/faces/nid.jpg',
+    photo: assetUrl('faces/nid.jpg'),
   },
   {
     id: 'cg-somchai',
@@ -116,7 +117,7 @@ export const caregivers: Caregiver[] = [
     badges: ['ตรวจประวัติแล้ว', 'อบรมดูแลผู้สูงอายุ', 'ยืนยันตัวตนแล้ว'],
     initial: 'ส',
     tone: '#0B4F6C',
-    photo: '/faces/somchai.jpg',
+    photo: assetUrl('faces/somchai.jpg'),
   },
   {
     id: 'cg-irin',
@@ -137,7 +138,7 @@ export const caregivers: Caregiver[] = [
     badges: ['ตรวจประวัติแล้ว', 'อบรมดูแลผู้สูงอายุ'],
     initial: 'ไ',
     tone: '#9A4D3C',
-    photo: '/faces/irin.jpg',
+    photo: assetUrl('faces/irin.jpg'),
     unavailable: true,
   },
 ]

@@ -9,7 +9,7 @@
 
     <div class="consent-card">
       <div class="consent-brand">
-        <img alt="" src="/thaid.png" />
+        <img alt="" :src="thaidLogo" />
         <div>
           <strong>{{ serviceName }}</strong>
           <span>{{ company }}</span>
@@ -41,6 +41,10 @@
 </template>
 
 <script setup lang="ts">
+  import { assetUrl } from '@/domain/assetUrl'
+
+  const thaidLogo = assetUrl('thaid.png')
+
   withDefaults(
     defineProps<{
       name?: string

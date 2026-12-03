@@ -34,7 +34,7 @@
     </div>
 
     <button class="cta" type="button" @click="emit('continue')">
-      <img alt="" src="/thaid.png" />
+      <img alt="" :src="thaidLogo" />
       ยืนยันตัวตนแล้วเริ่มจอง
     </button>
   </div>
@@ -42,6 +42,9 @@
 
 <script setup lang="ts">
   import { computed } from 'vue'
+  import { assetUrl } from '@/domain/assetUrl'
+
+  const thaidLogo = assetUrl('thaid.png')
 
   const props = withDefaults(
     defineProps<{
