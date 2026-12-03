@@ -7,11 +7,16 @@ import { careUpdate, FAMILY, FAMILY_MEMBERS, familyStatusText, initialFromName, 
 
 const STORAGE_KEY = 'care-companion-v1'
 
-interface LineNotice {
+export type LineNoticeKind = 'text' | 'care-team' | 'timeline' | 'note'
+
+export interface LineNotice {
   id: string
   text: string
   at: string
   card?: ReturnType<typeof careUpdate>
+  tripId?: string
+  kind?: LineNoticeKind
+  status?: TripStatus
 }
 
 interface Persisted {
@@ -89,19 +94,13 @@ export const useCareStore = defineStore('care', () => {
         continue
       }
       if (seeded.visitNote?.sentAt && !trip.visitNote?.sentAt) trip.visitNote = seeded.visitNote
-      if (
-        seeded.id === 'trip-somsri-next' &&
-        seeded.status === 'with_doctor' &&
-        trip.status !== 'completed' &&
-        trip.status !== 'cancelled' &&
-        trip.status !== 'with_doctor'
-      ) {
-        trip.status = 'with_doctor'
-        trip.date = seeded.date
-        trip.packageId = seeded.packageId
-        trip.timeline = structuredClone(seeded.timeline)
-      }
     }
+  }
+
+  const RETIRED_TRIP_IDS = ['trip-somsri-next', 'trip-winai-request']
+
+  function dropRetiredTrips() {
+    trips.value = trips.value.filter(trip => !RETIRED_TRIP_IDS.includes(trip.id))
   }
 
   function hydrate() {
@@ -120,6 +119,7 @@ export const useCareStore = defineStore('care', () => {
           lineNotices.value = Array.isArray(data.lineNotices)
             ? data.lineNotices.filter(item => item && typeof item.id === 'string' && typeof item.text === 'string')
             : []
+          dropRetiredTrips()
           restoreSentNotes()
           alignSeedToToday(trips.value)
           return
@@ -151,9 +151,24 @@ export const useCareStore = defineStore('care', () => {
     { deep: true },
   )
 
-  function notify(text: string, line = true) {
+  function notify(
+    text: string,
+    line: boolean | Partial<Pick<LineNotice, 'tripId' | 'kind' | 'status' | 'card'>> = true,
+  ) {
     toastKey.value += 1
-    toast.value = { text, line }
+    const extras = typeof line === 'object' ? line : undefined
+    const toLine = line !== false
+    toast.value = { text, line: toLine }
+    if (!toLine) return
+    lineNotices.value = [
+      ...lineNotices.value,
+      {
+        id: uid('line'),
+        text,
+        at: new Date().toISOString(),
+        ...extras,
+      },
+    ]
   }
 
   function clearToast() {
@@ -262,7 +277,9 @@ export const useCareStore = defineStore('care', () => {
     if (!trip) return
     trip.status = status
     trip.timeline.push({ status, at: new Date().toISOString() })
-    notify(message)
+    const kind: LineNoticeKind =
+      status === 'confirmed' ? 'care-team' : status === 'cancelled' ? 'text' : 'timeline'
+    notify(message, { tripId: id, kind, status })
   }
 
   function acceptTrip(id: string) {
@@ -290,7 +307,7 @@ export const useCareStore = defineStore('care', () => {
     if (next === 'completed' && packageHasNotes(trip.packageId) && !trip.visitNote?.sentAt) {
       const sent = sendVisitNote(id, trip.visitNote?.sentTo ?? [])
       if (!sent) {
-        notify('เลือกข้อความสรุปให้ครบ เลือกผู้รับ แล้วค่อยจบงาน')
+        notify('เลือกข้อความสรุปให้ครบ เลือกผู้รับ แล้วค่อยจบงาน', false)
         return
       }
     }
@@ -314,7 +331,7 @@ export const useCareStore = defineStore('care', () => {
     if (!thaidIds.value.includes(id)) thaidIds.value = [...thaidIds.value, id]
     if (silent) return
     const name = FAMILY_MEMBERS.find(person => person.id === id)?.name ?? 'สมาชิก'
-    notify(`ยืนยันตัวตน${name}ด้วย ThaID แล้ว`)
+    notify(`ยืนยันตัวตน${name}ด้วย ThaID แล้ว`, false)
   }
 
   function saveVisitNote(id: string, note: VisitNote) {
@@ -336,16 +353,24 @@ export const useCareStore = defineStore('care', () => {
     const card = careUpdate(trip)
     lineNotices.value = [
       ...lineNotices.value,
-      { id: uid('line'), text: noteMessage(trip), at: new Date().toISOString(), card },
+      {
+        id: uid('line'),
+        text: noteMessage(trip),
+        at: new Date().toISOString(),
+        card,
+        tripId: id,
+        kind: 'note',
+        status: 'completed',
+      },
     ]
-    notify(`ส่งสรุปนัด${trip.elderName}ทาง LINE ให้${names}แล้ว`)
+    notify(`ส่งสรุปนัด${trip.elderName}ทาง LINE ให้${names}แล้ว`, false)
     return true
   }
 
   function subscribePlan(tier: ProviderTier) {
     providerTier.value = tier
     const name = PROVIDER_TIERS.find(item => item.id === tier)?.name ?? tier
-    notify(`สมัครแพ็กเกจ ${name} แล้ว`)
+    notify(`สมัครแพ็กเกจ ${name} แล้ว`, false)
   }
 
   function resetDemo(silent = false) {

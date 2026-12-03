@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>เทมเพลตอัดจอ · จอง Plus แล้วพี่แอนรับงาน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --teal: #0e6b62;
+        --ink: #241c16;
+        --muted: #6d6256;
+        --cream: #f4efe6;
+        --paper: #fffdf9;
+        --line: #d9cfc2;
+        --danger: #9a3412;
+        --danger-bg: #fff1e8;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background: var(--cream);
+        font-family: "IBM Plex Sans Thai", sans-serif;
+      }
+
+      header, main, footer { width: min(1100px, calc(100% - 32px)); margin-inline: auto; }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-end;
+        padding: 22px 0 12px;
+      }
+
+      h1 { margin: 0; font-size: 1.55rem; }
+      .sub { margin: 4px 0 0; color: var(--muted); }
+
+      .clock {
+        font-variant-numeric: tabular-nums;
+        font-size: 2.4rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--teal);
+      }
+
+      .clock.is-danger { color: var(--danger); }
+
+      main {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 16px;
+        padding-bottom: 24px;
+      }
+
+      .rail, .stage, .prep {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+      }
+
+      .rail { padding: 8px; }
+
+      .beat-btn {
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        border-radius: 12px;
+        padding: 8px 10px;
+        cursor: pointer;
+      }
+
+      .beat-btn strong { display: block; font-size: 0.92rem; }
+      .beat-btn span { color: var(--muted); font-size: 0.82rem; }
+      .beat-btn.is-on { background: #e7f3f1; }
+      .beat-btn.is-hot { background: var(--danger-bg); }
+
+      .stage { padding: 22px 24px 18px; min-height: 420px; }
+      .stage.is-hot { outline: 3px solid #ea580c; }
+
+      .meta { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 3px 10px;
+        background: #e7f3f1;
+        color: var(--teal);
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+
+      .pill.hot { background: var(--danger-bg); color: var(--danger); }
+
+      .say {
+        margin: 0;
+        font-size: 2rem;
+        line-height: 1.35;
+        font-weight: 650;
+      }
+
+      h2 { margin: 22px 0 8px; font-size: 1rem; color: var(--muted); font-weight: 600; }
+
+      ol { margin: 0; padding-left: 1.2rem; font-size: 1.2rem; line-height: 1.55; }
+      .note { margin: 14px 0 0; color: var(--danger); font-weight: 650; }
+
+      .prep { grid-column: 1 / -1; padding: 18px 22px; }
+      .prep h2 { margin-top: 0; color: var(--ink); font-size: 1.15rem; }
+      .prep ol { font-size: 1.05rem; }
+
+      footer {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding-bottom: 28px;
+      }
+
+      button.ctrl {
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        background: white;
+        border: 1px solid var(--line);
+      }
+
+      button.primary { background: var(--teal); color: white; border-color: var(--teal); }
+
+      @media (max-width: 800px) {
+        main { grid-template-columns: 1fr; }
+        .say { font-size: 1.55rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>เทมเพลตอัดจอ · 4 นาที</h1>
+        <p class="sub">ผู้ใช้จองแพ็ก Plus ให้คุณตาหนึ่งครั้ง · พี่แอนกดรับในแชท · เปิดหน้านี้บนอีกจอ อย่าอัดติดมาด้วย</p>
+      </div>
+      <div class="clock" id="clock">4:00</div>
+    </header>
+
+    <main>
+      <section class="prep">
+        <h2>ก่อนกดอัด</h2>
+        <ol>
+          <li>ในแอปกดรีเซ็ตข้อมูลสาธิต แล้วเปิด <code>/</code> แท็บคนใช้บริการ ให้เห็นแชท LINE OA หลังแอดเพื่อน</li>
+          <li>สลับแท็บผู้ให้บริการ กดยินยอม ThaID ของพี่แอนให้เสร็จ แล้วสลับกลับคนใช้บริการ</li>
+          <li>กดจองครั้งแรกจะขึ้นหน้าแนะนำหลานจ๋า แล้วค่อยหน้ายืนยันตัวตน ThaID</li>
+          <li>ซ้อมช่วงกดยืนยันจองถึงกดรับหนึ่งรอบ ระบบให้เวลาตอบรับ 20 วินาที</li>
+        </ol>
+      </section>
+
+      <nav class="rail" id="rail" aria-label="ฉาก"></nav>
+
+      <section class="stage" id="stage">
+        <div class="meta">
+          <span class="pill" id="who"></span>
+          <span class="pill" id="when"></span>
+        </div>
+        <p class="say" id="say"></p>
+        <h2>คลิกในแอป</h2>
+        <ol id="clicks"></ol>
+        <p class="note" id="note" hidden></p>
+      </section>
+    </main>
+
+    <footer>
+      <button class="ctrl primary" id="toggle" type="button">เริ่มอัด</button>
+      <button class="ctrl" id="prev" type="button">ฉากก่อน</button>
+      <button class="ctrl" id="next" type="button">ฉากถัดไป</button>
+      <button class="ctrl" id="reset" type="button">เริ่มนาฬิกาใหม่</button>
+      <span class="sub">Space เล่นหรือพัก · ลูกศรซ้ายขวาเปลี่ยนฉาก</span>
+    </footer>
+
+    <script>
+      const beats = [
+        {
+          who: "ผู้ใช้",
+          start: 0,
+          end: 15,
+          say: "เข้าจาก LINE OA ของหลานจ๋า หลังแอดเพื่อนแล้ว",
+          clicks: ["อยู่แท็บคนใช้บริการ", "ค้างแชทหลังแอดเพื่อน", "กดเมนูจอง"],
+        },
+        {
+          who: "ผู้ใช้",
+          start: 15,
+          end: 35,
+          say: "หน้าแนะนำแพลตฟอร์ม จอง มีคนไปด้วย รู้ความคืบหน้า",
+          clicks: ["ค้างหน้าหลานจ๋า", "กดยืนยันตัวตนแล้วเริ่มจอง"],
+        },
+        {
+          who: "ผู้ใช้",
+          start: 35,
+          end: 50,
+          say: "ก่อนจองต้องยืนยันตัวตนด้วย ThaID",
+          clicks: ["ค้างหน้ายืนยันตัวตน", "กดยินยอม"],
+        },
+        {
+          who: "ผู้ใช้",
+          start: 50,
+          end: 65,
+          say: "จองให้คุณตาประเสริฐ",
+          clicks: ["กดการ์ดคุณตาประเสริฐ วงศ์สุข ใบที่สอง", "กดถัดไป"],
+        },
+        {
+          who: "ผู้ใช้",
+          start: 65,
+          end: 85,
+          say: "เลือกแพ็กที่สอง Plus ช่วยฟังหมอ แล้วส่งสรุปให้ครอบครัว",
+          clicks: ["กดการ์ด Plus", "กดถัดไป", "อย่าเลือก Care"],
+        },
+        {
+          who: "ผู้ใช้",
+          start: 85,
+          end: 115,
+          say: "นัดที่รามาธิบดี วันและเวลาใช้ค่าที่ระบบใส่ไว้แล้ว",
+          clicks: ["พิมพ์ รามาธิบดี", "กดชื่อโรงพยาบาลในผลการค้นหา", "อย่าเลื่อนหมุด และอย่าเปิดปฏิทิน", "กดถัดไป"],
+        },
+        {
+          who: "ผู้ใช้",
+          start: 115,
+          end: 135,
+          say: "คุณตาได้ยินไม่ชัด และขอผู้ดูแลผู้หญิง",
+          clicks: ["กดแผนกจักษุ", "กดได้ยินไม่ชัด", "กดขอผู้ดูแลเพศหญิง", "กดถัดไป"],
+        },
+        {
+          who: "ผู้ใช้",
+          start: 135,
+          end: 160,
+          say: "ระบบจับคู่มาที่พี่แอน สรุปแพ็ก Plus หนึ่งพันสี่ร้อยเก้าสิบบาท",
+          clicks: ["กดการ์ดพี่แอน", "กดถัดไป", "ค้างหน้าสรุป"],
+        }
+        {
+          who: "ผู้ใช้ แล้วพี่แอน",
+          start: 160,
+          end: 175,
+          hot: true,
+          say: "ส่งคำขอแล้ว พี่แอนรับงานทันที",
+          clicks: ["กดยืนยันคำขอ", "กดแชทมุมบน", "สลับแท็บผู้ให้บริการ", "กดรับงานบนการ์ดคำขอ"],
+          note: "ตั้งแต่กดยืนยัน ต้องกดรับภายใน 20 วินาที",
+        },
+        {
+          who: "พี่แอน",
+          start: 175,
+          end: 240,
+          say: "พี่แอนรับงานคุณตาแล้ว ครอบครัวรู้ทันทีว่ามีคนรับ",
+          clicks: ["ค้างข้อความรับงานแล้วในแชทพี่แอนจนจบนาทีที่สี่"],
+        },
+      ]
+
+      const clock = document.querySelector("#clock")
+      const stage = document.querySelector("#stage")
+      const rail = document.querySelector("#rail")
+      const who = document.querySelector("#who")
+      const when = document.querySelector("#when")
+      const say = document.querySelector("#say")
+      const clicks = document.querySelector("#clicks")
+      const note = document.querySelector("#note")
+      const toggle = document.querySelector("#toggle")
+
+      let index = 0
+      let playing = false
+      let startedAt = 0
+      let elapsedHold = 0
+      let timer = 0
+
+      function fmt(total) {
+        const safe = Math.max(0, Math.ceil(total))
+        const min = Math.floor(safe / 60)
+        const sec = String(safe % 60).padStart(2, "0")
+        return `${min}:${sec}`
+      }
+
+      function elapsed() {
+        if (!playing) return elapsedHold
+        return elapsedHold + (performance.now() - startedAt) / 1000
+      }
+
+      function renderRail() {
+        rail.innerHTML = ""
+        beats.forEach((beat, i) => {
+          const button = document.createElement("button")
+          button.type = "button"
+          button.className = "beat-btn" + (i === index ? " is-on" : "") + (beat.hot ? " is-hot" : "")
+          button.innerHTML = `<strong>${fmt(beat.start)} ${beat.who}</strong><span>${beat.say}</span>`
+          button.addEventListener("click", () => {
+            index = i
+            if (playing) {
+              elapsedHold = beat.start
+              startedAt = performance.now()
+            }
+            render()
+          })
+          rail.appendChild(button)
+        })
+      }
+
+      function render() {
+        const beat = beats[index]
+        const left = 240 - elapsed()
+        clock.textContent = fmt(left)
+        clock.classList.toggle("is-danger", !!beat.hot && playing)
+        stage.classList.toggle("is-hot", !!beat.hot)
+        who.textContent = beat.who
+        who.className = "pill" + (beat.hot ? " hot" : "")
+        when.textContent = `${fmt(beat.start)}–${fmt(beat.end)}`
+        say.textContent = beat.say
+        clicks.innerHTML = beat.clicks.map(item => `<li>${item}</li>`).join("")
+        note.hidden = !beat.note
+        note.textContent = beat.note || ""
+        renderRail()
+      }
+
+      function tick() {
+        const now = elapsed()
+        if (now >= 240) {
+          playing = false
+          elapsedHold = 240
+          toggle.textContent = "เริ่มอัด"
+          index = beats.length - 1
+          render()
+          return
+        }
+        const next = beats.findIndex(beat => now >= beat.start && now < beat.end)
+        if (next >= 0) index = next
+        render()
+        timer = window.setTimeout(tick, 200)
+      }
+
+      function play() {
+        playing = true
+        if (elapsedHold >= 240) elapsedHold = 0
+        startedAt = performance.now()
+        toggle.textContent = "พัก"
+        window.clearTimeout(timer)
+        tick()
+      }
+
+      function pause() {
+        elapsedHold = Math.min(240, elapsed())
+        playing = false
+        window.clearTimeout(timer)
+        toggle.textContent = "เล่นต่อ"
+        render()
+      }
+
+      toggle.addEventListener("click", () => (playing ? pause() : play()))
+      document.querySelector("#prev").addEventListener("click", () => {
+        index = Math.max(0, index - 1)
+        render()
+      })
+      document.querySelector("#next").addEventListener("click", () => {
+        index = Math.min(beats.length - 1, index + 1)
+        render()
+      })
+      document.querySelector("#reset").addEventListener("click", () => {
+        playing = false
+        elapsedHold = 0
+        index = 0
+        window.clearTimeout(timer)
+        toggle.textContent = "เริ่มอัด"
+        render()
+      })
+
+      window.addEventListener("keydown", event => {
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+        if (event.code === "Space") {
+          event.preventDefault()
+          playing ? pause() : play()
+        } else if (event.code === "ArrowRight") {
+          index = Math.min(beats.length - 1, index + 1)
+          render()
+        } else if (event.code === "ArrowLeft") {
+          index = Math.max(0, index - 1)
+          render()
+        }
+      })
+
+      render()
+    </script>
+  </body>
+</html>

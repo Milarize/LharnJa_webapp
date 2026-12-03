@@ -126,14 +126,30 @@
           </ul>
         </v-card>
 
+        <v-card
+          v-if="sentNoteCard"
+          class="pa-4 mt-4"
+          rounded="md"
+          variant="outlined"
+        >
+          <div class="d-flex align-center ga-2 mb-3">
+            <v-icon color="primary" icon="mdi-note-text-outline" />
+            <h2 class="text-title-large mb-0">สรุปหลังฟังหมอ</h2>
+          </div>
+          <p class="text-body-medium text-medium-emphasis mb-3">
+            แพ็กเกจ Plus / Care · จดอาการและคำสั่งแพทย์ ส่งเข้า LINE ให้ครอบครัวแล้ว
+          </p>
+          <CareUpdateCard v-bind="sentNoteCard" caption="ข้อความที่ส่งให้ลูกหลาน" />
+        </v-card>
+
         <v-alert
-          v-if="packageHasNotes(trip.packageId) && viewStatus(trip.status, trip.serviceType) === 'with_doctor' && store.role !== 'caregiver'"
+          v-else-if="packageHasNotes(trip.packageId) && viewStatus(trip.status, trip.serviceType) === 'with_doctor' && store.role !== 'caregiver'"
           class="mt-4"
           icon="mdi-account-switch"
           type="info"
           variant="tonal"
         >
-          นัดนี้อยู่ขั้นช่วยฟังหมอแล้ว สลับเป็นผู้ดูแลด้านบนเพื่อกรอกสรุปให้ลูกหลาน
+          นัดนี้อยู่ขั้นช่วยฟังหมอแล้ว สลับเป็นผู้ดูแลด้านบนเพื่อจดอาการและสรุปให้ลูกหลาน
         </v-alert>
         <div
           v-else-if="store.role === 'caregiver' && packageHasNotes(trip.packageId) && viewStatus(trip.status, trip.serviceType) === 'with_doctor'"
@@ -148,7 +164,16 @@
           type="info"
           variant="tonal"
         >
-          สรุปให้ลูกหลานจะโผล่เมื่อถึงขั้นช่วยฟังหมอ ใช้แผงสาธิตด้านล่างเดินสถานะได้
+          จดอาการและสรุปให้ลูกหลานจะโผล่เมื่อถึงขั้นช่วยฟังหมอ ใช้แผงสาธิตด้านล่างเดินสถานะได้
+        </v-alert>
+        <v-alert
+          v-else-if="packageHasNotes(trip.packageId) && trip.status === 'completed' && !trip.visitNote?.sentAt"
+          class="mt-4"
+          icon="mdi-note-remove-outline"
+          type="warning"
+          variant="tonal"
+        >
+          นัดนี้เป็นแพ็กเกจที่ควรมีสรุปหลังฟังหมอ แต่ยังไม่พบข้อความที่ส่ง
         </v-alert>
       </v-col>
     </v-row>
@@ -198,6 +223,7 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
   import BadgeMarks from '@/components/BadgeMarks.vue'
+  import CareUpdateCard from '@/components/CareUpdateCard.vue'
   import FamilyNote from '@/components/FamilyNote.vue'
   import ReviewNote from '@/components/ReviewNote.vue'
   import StatusChip from '@/components/StatusChip.vue'
@@ -206,6 +232,7 @@
   import type { TripStatus } from '@/domain/types'
   import {
     baht,
+    careUpdate,
     dayLabel,
     caregiverVerified,
     canRebookTrip,
@@ -291,6 +318,9 @@
       : null,
   )
   const remain = computed(() => remainText(trip.value?.respondBy, store.clock))
+  const sentNoteCard = computed(() =>
+    trip.value?.visitNote?.sentAt ? careUpdate(trip.value) : null,
+  )
 
   function eventAt(status: TripStatus) {
     return trip.value?.timeline.find(item => item.status === status)?.at

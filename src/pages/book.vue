@@ -113,16 +113,8 @@
           @move="movePin"
           @select="chooseHospital"
         />
-        <p class="text-body-small text-medium-emphasis mt-2 mb-0">
-          {{ pinMoved ? 'ใช้ตำแหน่งที่เลื่อนบนแผนที่แล้ว' : 'เลือกจากผลการค้นหา แล้วเลื่อนหมุดสีส้มเพื่อยืนยันจุดนัด' }}
-        </p>
+
         <p v-if="searching" class="text-body-medium text-medium-emphasis mt-3 mb-0">กำลังค้นหา</p>
-        <p v-else-if="hospitalQuery.trim().length < 2" class="text-body-medium text-medium-emphasis mt-3 mb-0">
-          พิมพ์อย่างน้อย 2 ตัวอักษร เพื่อค้นจากแผนที่ NOSTRA
-        </p>
-        <p v-else-if="!shownPlaces.length" class="text-body-medium text-medium-emphasis mt-3 mb-0">
-          ไม่พบชื่อนี้ เลื่อนหมุดบนแผนที่เพื่อปักจุดเอง
-        </p>
         <div v-else class="d-flex flex-column ga-2 mt-3">
           <button
             v-for="hospital in shownPlaces"

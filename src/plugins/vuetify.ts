@@ -57,8 +57,20 @@ export default createVuetify({
   defaults: {
     VBtn: { rounded: 'lg', elevation: 0, class: 'text-none' },
     VCard: { elevation: 0 },
-    VTextField: { variant: 'outlined', density: 'comfortable', color: 'primary', rounded: 'lg' },
-    VTextarea: { variant: 'outlined', density: 'comfortable', color: 'primary', rounded: 'lg' },
+    VTextField: {
+      variant: 'outlined',
+      density: 'comfortable',
+      color: 'primary',
+      rounded: 'lg',
+      bgColor: 'surface-bright',
+    },
+    VTextarea: {
+      variant: 'outlined',
+      density: 'comfortable',
+      color: 'primary',
+      rounded: 'lg',
+      bgColor: 'surface-bright',
+    },
     VChip: { rounded: 'lg' },
     VAlert: { rounded: 'lg', variant: 'tonal' },
   },

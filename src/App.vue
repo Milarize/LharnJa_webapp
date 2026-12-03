@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <template v-if="!isLine">
+    <template v-if="!isLine && !isDemoStage">
       <v-navigation-drawer v-if="mdAndUp" border="e" color="surface" permanent width="288">
         <ShellMenu />
       </v-navigation-drawer>
@@ -18,8 +18,8 @@
       </v-app-bar>
     </template>
 
-    <v-main :class="{ 'line-screen': isLine, 'has-dock': showBottom }">
-      <v-container v-if="!isLine" class="py-4 py-md-8" max-width="920">
+    <v-main :class="{ 'line-screen': isLine, 'has-dock': showBottom, 'demo-screen': isDemoStage }">
+      <v-container v-if="!isLine && !isDemoStage" class="py-4 py-md-8" max-width="920">
         <v-sheet class="d-flex align-center ga-2 px-3 py-2 mb-4" color="line" rounded="lg">
           <v-icon color="white" icon="mdi-chat" size="18" />
           <span class="text-body-medium text-white">เปิดจาก LINE ของคุณนภา</span>
@@ -117,21 +117,22 @@
       </div>
     </v-snackbar>
 
-    <DemoTour />
   </v-app>
 </template>
 
 <script setup lang="ts">
   import { computed, watch } from 'vue'
   import { useDisplay } from 'vuetify'
-  import DemoTour from '@/components/DemoTour.vue'
   import ShellMenu from '@/components/ShellMenu.vue'
   import { useShell } from '@/composables/useShell'
 
   const { mdAndUp } = useDisplay()
   const { store, route, items, activeNav, onRole, requestCount } = useShell()
   const isLine = computed(() => route.name === 'line')
-  const showBottom = computed(() => !mdAndUp.value && !isLine.value && route.name !== 'book')
+  const isDemoStage = computed(() => route.name === 'status-demo' || route.name === 'access-demo')
+  const showBottom = computed(
+    () => !mdAndUp.value && !isLine.value && !isDemoStage.value && route.name !== 'book',
+  )
   const centerItem = computed(() => items.value.find(item => item.center))
   const sideItems = computed(() => items.value.filter(item => !item.center))
   const aroundCenter = computed(() => {

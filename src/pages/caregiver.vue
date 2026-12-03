@@ -1,11 +1,19 @@
 <template>
+  <PlatformIntro
+    v-if="!store.isVerified(PROVIDER_THAID.id) && providerGate === 'intro'"
+    kind="provider"
+    detail="ทำครั้งเดียวตอนเริ่มรับงาน ครั้งถัดไปเปิดแอปแล้วดูงานได้เลย"
+    @back="goLine"
+    @continue="providerGate = 'thaid'"
+  />
   <ThaiIdGate
-    v-if="!store.isVerified(PROVIDER_THAID.id)"
+    v-else-if="!store.isVerified(PROVIDER_THAID.id)"
     kind="provider"
     detail="ทำครั้งเดียวตอนเริ่มรับงาน ครั้งถัดไปเปิดแอปแล้วดูงานได้เลย"
     :masked-id="PROVIDER_THAID.maskedId"
     :name="PROVIDER_THAID.name"
     :relation="PROVIDER_THAID.relation"
+    @cancel="providerGate = 'intro'"
     @confirm="store.verifyThaid(PROVIDER_THAID.id)"
   />
   <div v-else>
@@ -101,7 +109,7 @@
         <h3 class="text-headline-small mt-3 mb-1">{{ live.elderName }}</h3>
         <p class="text-body-large mb-1">{{ dayLabel(live.date) }} · {{ live.time }} น.</p>
         <p class="text-body-medium mb-4">{{ tripPlaceName(live) }} · {{ live.department }}</p>
-        <ol class="live-steps">
+        <ol v-if="!isNoteStep(live)" class="live-steps">
           <li
             v-for="(step, index) in liveSteps"
             :key="step"
@@ -110,16 +118,15 @@
             {{ statusLabel(step, live.serviceType) }}
           </li>
         </ol>
+        <div v-else class="mt-2">
+          <p class="text-body-medium text-medium-emphasis mb-3">
+            ถึงขั้นช่วยฟังหมอแล้ว จดอาการแล้วส่งสรุปให้ลูกหลาน
+          </p>
+          <FamilyNote :key="live.id" :trip="live" />
+        </div>
         <div class="d-flex flex-wrap ga-2 mt-4">
           <v-btn
-            v-if="needsSummary(live)"
-            color="primary"
-            :to="{ name: 'trip', params: { id: live.id } }"
-          >
-            ไปสรุปให้ลูกหลาน
-          </v-btn>
-          <v-btn
-            v-else-if="nextActionLabel(live.status, live.serviceType, live.packageId)"
+            v-if="canAdvanceLive(live)"
             color="primary"
             @click="store.advanceTrip(live.id)"
           >
@@ -189,8 +196,10 @@
 
 <script setup lang="ts">
   import { computed, ref } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
   import BadgeMarks from '@/components/BadgeMarks.vue'
+  import FamilyNote from '@/components/FamilyNote.vue'
+  import PlatformIntro from '@/components/PlatformIntro.vue'
   import StatusChip from '@/components/StatusChip.vue'
   import ThaiIdGate from '@/components/ThaiIdGate.vue'
   import TripCard from '@/components/TripCard.vue'
@@ -202,6 +211,13 @@
 
   const store = useCareStore()
   const route = useRoute()
+  const router = useRouter()
+  const providerGate = ref<'intro' | 'thaid'>('intro')
+
+  function goLine() {
+    store.role = 'family'
+    router.push({ name: 'line' })
+  }
   const section = computed(() => {
     if (route.name === 'caregiver-requests') return 'requests'
     if (route.name === 'caregiver-live') return 'live'
@@ -327,6 +343,15 @@
 
   function needsSummary(trip: Trip) {
     return packageHasNotes(trip.packageId) && viewStatus(trip.status, trip.serviceType) === 'with_doctor'
+  }
+
+  function isNoteStep(trip: Trip) {
+    return needsSummary(trip)
+  }
+
+  function canAdvanceLive(trip: Trip) {
+    if (isNoteStep(trip) && !trip.visitNote?.sentAt) return false
+    return Boolean(nextActionLabel(trip.status, trip.serviceType, trip.packageId))
   }
 </script>
 

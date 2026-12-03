@@ -28,17 +28,23 @@
 
     <v-spacer />
 
-    <v-btn class="mb-2" color="primary" prepend-icon="mdi-presentation-play" variant="tonal" :to="{ path: '/', query: { demo: '1' } }">
-      Demo ทั้งสองฝั่ง
+    <v-btn
+      class="mb-2"
+      color="primary"
+      prepend-icon="mdi-cellphone-link"
+      variant="tonal"
+      :to="{ name: 'status-demo' }"
+    >
+      เดโมสถานะ + LINE
     </v-btn>
     <v-btn
       class="mb-2"
       color="primary"
-      prepend-icon="mdi-briefcase-outline"
-      variant="text"
-      :to="{ path: '/', query: { demo: '1', tour: 'provider', side: 'provider' } }"
+      prepend-icon="mdi-human-wheelchair"
+      variant="tonal"
+      :to="{ name: 'access-demo' }"
     >
-      Demo ผู้ให้บริการ
+      เดโมผู้พิการ + AI
     </v-btn>
     <v-btn class="mb-2" prepend-icon="mdi-backup-restore" variant="text" @click="store.resetDemo()">
       รีเซ็ตข้อมูลสาธิต

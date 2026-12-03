@@ -6,9 +6,9 @@
     </v-tabs>
 
     <div class="d-flex justify-center">
-        <div class="phone" :aria-label="tab === 'user' ? 'แชท LINE ของคนใช้บริการ' : 'แชท LINE ของผู้ให้บริการ'">
+      <div class="phone" :aria-label="tab === 'user' ? 'แชท LINE ของคนใช้บริการ' : 'แชท LINE ของผู้ให้บริการ'">
         <div class="phone-status">{{ clock }}</div>
-        <div class="phone-bar">
+        <div v-if="showLineBar" class="phone-bar">
           <v-icon color="white" icon="mdi-chevron-left" size="22" />
           <v-avatar color="white" size="34">
             <v-icon color="primary" icon="mdi-hand-heart" size="18" />
@@ -25,68 +25,94 @@
         </div>
 
         <template v-if="tab === 'user'">
-          <div v-if="booker && !verified" class="phone-screen">
+          <div v-if="familyGate === 'intro'" class="phone-screen phone-screen-thaid">
+            <PlatformIntro kind="family" @back="cancelBookGate" @continue="familyGate = 'thaid'" />
+          </div>
+          <div v-else-if="familyGate === 'thaid' && booker" class="phone-screen phone-screen-thaid">
             <ThaiIdGate
               kind="family"
               :masked-id="booker.maskedId"
               :name="booker.name"
               :relation="booker.relation"
+              @cancel="familyGate = 'intro'"
               @confirm="confirmThaid"
             />
           </div>
-          <div v-else ref="chat" class="phone-chat">
-            <div class="bubble bubble-oa">
-              สวัสดีค่ะ คุณนภา เราคือหลานจ๋า มีผู้ดูแลไปอยู่ด้วยที่โรงพยาบาลตอนพบแพทย์ ไม่ได้รับส่งค่ะ
+          <template v-else>
+            <div ref="chat" class="phone-chat">
+              <div class="line-day">วันนี้</div>
+              <div class="line-added" role="status">
+                <v-icon icon="mdi-account-plus" size="18" />
+                <span>คุณเพิ่ม หลานจ๋า เป็นเพื่อนแล้ว</span>
+              </div>
+              <div class="bubble bubble-oa">
+                สวัสดีค่ะ คุณนภา ขอบคุณที่เพิ่มหลานจ๋าเป็นเพื่อน เรามีผู้ดูแลไปอยู่ด้วยที่โรงพยาบาลตอนพบแพทย์ กดเมนูด้านล่างเมื่อพร้อมจองได้เลยค่ะ
+              </div>
+              <div class="bubble-time">{{ clock }}</div>
+              <template v-for="item in liveNotices" :key="item.id">
+                <CareUpdateCard v-if="item.card" class="line-card" v-bind="item.card" caption="ข้อความจากทีมดูแล" />
+                <LineCareTeamCard
+                  v-else-if="item.kind === 'care-team' && item.tripId"
+                  class="line-card"
+                  :trip-id="item.tripId"
+                  caption="เพื่อนดูแลรับงานแล้ว"
+                />
+                <LineTimelineCard
+                  v-else-if="item.kind === 'timeline' && item.tripId"
+                  class="line-card"
+                  :trip-id="item.tripId"
+                  :status="item.status"
+                  :text="item.text"
+                  caption="อัปเดตสถานะนัด"
+                />
+                <div v-else class="bubble bubble-oa">{{ item.text }}</div>
+                <div class="bubble-time">{{ noticeTime(item.at) }}</div>
+              </template>
+              <div class="quick">
+                <button type="button" @click="enter('book')">เปิดหน้าจอง</button>
+                <button type="button" @click="enter('trips')">ดูนัดที่กำลังจะถึง</button>
+                <button type="button" @click="enter('history')">ดูประวัติ</button>
+                <button type="button" @click="enter('plans')">ดูแพ็กเกจ</button>
+              </div>
             </div>
-            <div class="bubble-time">10:02</div>
-            <div class="bubble bubble-me">
-              คุณยายสมศรีมีนัดพรุ่งนี้ อยากได้คนไปด้วยทั้งเช้าค่ะ
-            </div>
-            <div class="bubble-time me">10:04</div>
-            <div class="bubble bubble-oa">
-              ได้เลยค่ะ กดปุ่มด้านล่างเพื่อเปิดหน้าจอง ตัวตนคุณนภายืนยันไว้แล้วตั้งแต่ครั้งแรก
-            </div>
-            <div class="bubble-time">10:06</div>
-            <template v-for="item in familyFeed" :key="item.id">
-              <CareUpdateCard v-if="item.card" class="line-card" v-bind="item.card" caption="ข้อความจากทีมดูแล" />
-              <div v-else class="bubble bubble-oa">{{ item.text }}</div>
-              <div class="bubble-time">{{ noticeTime(item.at) }}</div>
-            </template>
-            <div class="quick">
-              <button type="button" @click="enter('book')">เปิดหน้าจอง</button>
-              <button type="button" @click="enter('trips')">ดูนัดที่กำลังจะถึง</button>
-              <button type="button" @click="enter('history')">ดูประวัติ</button>
-              <button type="button" @click="enter('plans')">ดูแพ็กเกจ</button>
-            </div>
-          </div>
 
-          <div v-if="verified" class="rich-menu">
-            <button type="button" @click="enter('book')">
-              <v-icon color="primary" icon="mdi-calendar-plus" />
-              <span>จอง</span>
-            </button>
-            <button type="button" @click="enter('trips')">
-              <v-icon color="primary" icon="mdi-clipboard-text-outline" />
-              <span>นัดของฉัน</span>
-            </button>
-            <button type="button" @click="enter('history')">
-              <v-icon color="primary" icon="mdi-history" />
-              <span>ประวัติ</span>
-            </button>
-            <button type="button" @click="enter('plans')">
-              <v-icon color="primary" icon="mdi-star-circle-outline" />
-              <span>แพ็กเกจ</span>
-            </button>
-          </div>
+            <div class="rich-menu">
+              <button type="button" @click="enter('book')">
+                <v-icon color="primary" icon="mdi-calendar-plus" />
+                <span>จอง</span>
+              </button>
+              <button type="button" @click="enter('trips')">
+                <v-icon color="primary" icon="mdi-clipboard-text-outline" />
+                <span>นัดของฉัน</span>
+              </button>
+              <button type="button" @click="enter('history')">
+                <v-icon color="primary" icon="mdi-history" />
+                <span>ประวัติ</span>
+              </button>
+              <button type="button" @click="enter('plans')">
+                <v-icon color="primary" icon="mdi-star-circle-outline" />
+                <span>แพ็กเกจ</span>
+              </button>
+            </div>
+          </template>
         </template>
         <template v-else>
-          <div v-if="!providerVerified" class="phone-screen">
+          <div v-if="!providerVerified && providerGate === 'intro'" class="phone-screen phone-screen-thaid">
+            <PlatformIntro
+              kind="provider"
+              detail="ทำครั้งเดียวตอนเริ่มรับงาน ครั้งถัดไปเปิดแอปแล้วดูงานได้เลย"
+              @back="tab = 'user'"
+              @continue="providerGate = 'thaid'"
+            />
+          </div>
+          <div v-else-if="!providerVerified" class="phone-screen phone-screen-thaid">
             <ThaiIdGate
               kind="provider"
               detail="ทำครั้งเดียวตอนเริ่มรับงาน ครั้งถัดไปเปิดแอปแล้วดูงานได้เลย"
               :masked-id="PROVIDER_THAID.maskedId"
               :name="PROVIDER_THAID.name"
               :relation="PROVIDER_THAID.relation"
+              @cancel="providerGate = 'intro'"
               @confirm="confirmProvider"
             />
           </div>
@@ -146,10 +172,13 @@
 <script setup lang="ts">
   import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
+  import PlatformIntro from '@/components/PlatformIntro.vue'
   import ThaiIdGate from '@/components/ThaiIdGate.vue'
   import CareUpdateCard from '@/components/CareUpdateCard.vue'
-  import { caregiverById, tripPlaceName } from '@/domain/data'
-  import { careUpdate, dayLabel, FAMILY, FAMILY_MEMBERS, familyStatusText, PROVIDER_THAID, remainText, SELF_CAREGIVER_ID } from '@/domain/model'
+  import LineCareTeamCard from '@/components/LineCareTeamCard.vue'
+  import LineTimelineCard from '@/components/LineTimelineCard.vue'
+  import { tripPlaceName } from '@/domain/data'
+  import { dayLabel, FAMILY, FAMILY_MEMBERS, PROVIDER_THAID, remainText, SELF_CAREGIVER_ID } from '@/domain/model'
   import type { Trip } from '@/domain/types'
   import { useCareStore } from '@/stores/care'
 
@@ -158,67 +187,68 @@
   const booker = FAMILY_MEMBERS.find(person => person.id === FAMILY.memberId) ?? FAMILY_MEMBERS[0]
   const verified = computed(() => (booker ? store.isVerified(booker.id) : false))
   const providerVerified = computed(() => store.isVerified(PROVIDER_THAID.id))
-  const pendingEnter = ref<'home' | 'book' | 'trips' | 'history' | 'plans' | null>(null)
+  type FamilyRoute = 'home' | 'book' | 'trips' | 'history' | 'plans'
+  type GatePhase = 'intro' | 'thaid' | null
+  const pendingEnter = ref<FamilyRoute | null>(null)
+  const familyGate = ref<GatePhase>(null)
+  const providerGate = ref<GatePhase>('intro')
   const route = useRoute()
-  const tab = ref<'user' | 'provider'>(route.query.side === 'provider' ? 'provider' : 'user')
+  const tab = ref<'user' | 'provider'>(route.query.side === 'provider' && !route.query.next ? 'provider' : 'user')
   const chat = ref<HTMLElement | null>(null)
   const providerChat = ref<HTMLElement | null>(null)
   const providerReplies = ref<{ id: string; text: string; time: string }[]>([])
   const now = ref(new Date())
   let timer = 0
 
+  const showLineBar = computed(
+    () =>
+      !(tab.value === 'user' && familyGate.value) &&
+      !(tab.value === 'provider' && !providerVerified.value),
+  )
+
+  function syncBookIntent() {
+    if (route.query.next === 'book' && !verified.value) {
+      pendingEnter.value = 'book'
+      familyGate.value = 'intro'
+      tab.value = 'user'
+    }
+  }
+
+  syncBookIntent()
+
   watch(
     () => route.query.side,
     value => {
+      if (route.query.next === 'book') {
+        tab.value = 'user'
+        return
+      }
       tab.value = value === 'provider' ? 'provider' : 'user'
     },
+  )
+
+  watch(
+    () => route.query.next,
+    () => syncBookIntent(),
   )
 
   const clock = computed(() =>
     new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit' }).format(now.value),
   )
 
-  const careNotes = computed(() =>
-    store.trips
-      .filter(trip => trip.visitNote?.sentAt && (trip.visitNote.sentTo ?? []).includes(FAMILY.memberId))
-      .map(trip => ({
-        id: trip.id,
-        at: trip.visitNote?.sentAt ?? '',
-        card: { ...careUpdate(trip), elderLabel: trip.elderName },
-      })),
-  )
-  const textNotices = computed(() =>
-    store.lineNotices.filter(item => !item.card && !item.text.includes('เริ่มดูแล') && !item.text.includes('จบการดูแล')),
-  )
+  const liveNotices = computed(() => [...store.lineNotices].sort((a, b) => a.at.localeCompare(b.at)))
   const providerRequests = computed(() =>
     store.trips.filter(trip => trip.caregiverId === SELF_CAREGIVER_ID && trip.status === 'requested'),
   )
-
-  const familyFeed = computed(() => {
-    const steps = store.trips
-      .filter(trip => trip.owner === 'me')
-      .flatMap(trip => {
-        const nickname = caregiverById(trip.caregiverId)?.nickname ?? 'ผู้ดูแล'
-        const place = tripPlaceName(trip)
-        return trip.timeline.flatMap(event => {
-          const text = familyStatusText(event.status, nickname, trip.elderName, place)
-          if (!text) return []
-          return [{ id: `${trip.id}-${event.status}`, at: event.at, text, card: null }]
-        })
-      })
-    const notes = careNotes.value.map(item => ({ id: item.id, at: item.at, text: '', card: item.card }))
-    const extras = textNotices.value.map(item => ({ id: item.id, at: item.at, text: item.text, card: null }))
-    return [...steps, ...notes, ...extras].sort((a, b) => a.at.localeCompare(b.at))
-  })
 
   watch(tab, value => {
     store.role = value === 'provider' ? 'caregiver' : 'family'
   })
 
-  watch([tab, verified, () => familyFeed.value.length], async () => {
-    if (tab.value !== 'user' || !verified.value) return
+  watch([tab, verified, familyGate], async () => {
+    if (tab.value !== 'user' || familyGate.value) return
     await nextTick()
-    chat.value?.querySelector('.line-card')?.scrollIntoView({ block: 'center' })
+    if (chat.value) chat.value.scrollTop = 0
   })
 
   watch([tab, providerVerified, () => providerRequests.value.length], async () => {
@@ -235,10 +265,11 @@
 
   onUnmounted(() => window.clearInterval(timer))
 
-  function enter(name: 'home' | 'book' | 'trips' | 'history' | 'plans') {
+  function enter(name: FamilyRoute) {
     store.role = 'family'
-    if (!verified.value) {
-      pendingEnter.value = name
+    if (name === 'book' && !verified.value) {
+      pendingEnter.value = 'book'
+      familyGate.value = 'intro'
       return
     }
     router.push({ name })
@@ -250,12 +281,20 @@
     return new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit' }).format(date)
   }
 
+  function cancelBookGate() {
+    familyGate.value = null
+    pendingEnter.value = null
+    if (route.query.next) router.replace({ name: 'line' })
+  }
+
   function confirmThaid() {
     if (!booker) return
     store.verifyThaid(booker.id)
-    const next = pendingEnter.value
+    familyGate.value = null
+    const next = pendingEnter.value ?? 'book'
     pendingEnter.value = null
-    if (next) router.push({ name: next })
+    const rebook = typeof route.query.rebook === 'string' ? route.query.rebook : undefined
+    router.push({ name: next, query: rebook ? { rebook } : undefined })
   }
 
   function confirmProvider() {
@@ -288,15 +327,38 @@
 </script>
 
 <style scoped>
+  .line-day {
+    width: fit-content;
+    margin: 2px auto 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(36, 28, 22, 0.45);
+    color: #fff;
+    font-size: 13px;
+  }
+
+  .line-added {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: 92%;
+    margin: 0 auto 16px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    color: #3a4652;
+    font-size: 13px;
+  }
+
   .job-ping {
-    max-width: 100%;
-    margin: 4px 0 2px;
-    padding: 14px;
-    border: 1.5px solid #a16207;
-    border-radius: 16px 16px 16px 4px;
-    background: #fffdf8;
+    margin: 8px 0 4px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #fff;
     color: #241c16;
-    line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(20, 28, 26, 0.08);
   }
 
   .job-kicker {
@@ -304,31 +366,21 @@
     align-items: center;
     gap: 6px;
     margin-bottom: 6px;
-    color: #7a4b05;
+    color: #0e6b62;
     font-weight: 700;
-  }
-
-  .job-ping strong {
-    display: block;
-    margin-bottom: 2px;
-    font-size: 1.125rem;
-  }
-
-  .job-ping p {
-    margin: 8px 0 0;
-    color: #5c3b06;
   }
 
   .job-actions {
     display: flex;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
 
-  .job-actions button {
-    min-height: 44px;
-    border-radius: 12px;
-    padding: 8px 14px;
+  .job-accept,
+  .job-decline {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 10px;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -341,8 +393,8 @@
   }
 
   .job-decline {
-    border: 1.5px solid #6f6256;
+    border: 1px solid #d7c8b4;
     background: #fff;
-    color: #241c16;
+    color: #5c534c;
   }
 </style>
